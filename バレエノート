@@ -1,0 +1,187 @@
+import React, { useState, useEffect } from 'react';
+import { Plus, BookOpen, Star, Calendar, MessageSquare, Heart } from 'lucide-react';
+
+export default function BalletApp() {
+  const [activeTab, setActiveTab] = useState('lessons');
+  const [lessons, setLessons] = useState([]);
+  const [viewings, setViewings] = useState([]);
+  
+  const [date, setDate] = useState('');
+  const [classType, setClassType] = useState('基礎クラス');
+  const [content, setContent] = useState('');
+  const [advice, setAdvice] = useState('');
+  const [selectedTags, setSelectedTags] = useState([]);
+
+  const [vDate, setVDate] = useState('');
+  const [vTitle, setVTitle] = useState('');
+  const [vCompany, setVCompany] = useState('');
+  const [vMemo, setVMemo] = useState('');
+
+  useEffect(() => {
+    setLessons([
+      { id: 1, date: '2026-12-10', classType: 'コンクールレッスン', content: 'オーロラ姫のバリエーションの通し練習。', advice: 'ピルエットの着地で軸足を引き上げ続けること。', tags: ['引き上げ', 'つま先'] },
+      { id: 2, date: '2026-12-12', classType: 'ポワントクラス', content: 'バーでのルルベ、センターでのエシャペ。', advice: '甲を出す意識を忘れない。骨盤をまっすぐに。', tags: ['甲出し', '骨盤の向き'] }
+    ]);
+    setViewings([
+      { id: 1, date: '2026-11-23', title: 'くるみ割り人形', company: '〇〇バレエ団', memo: '金平糖の精の踊りが本当に素晴らしかった！つま先の美しさと、軸が全くぶれない安定感に感動。' }
+    ]);
+  }, []);
+
+  const handleAddLesson = (e) => {
+    e.preventDefault();
+    if (!date || !content) return;
+    const newLesson = { id: Date.now(), date, classType, content, advice, tags: selectedTags };
+    setLessons([newLesson, ...lessons]);
+    setDate(''); setContent(''); setAdvice(''); setSelectedTags([]);
+  };
+
+  const handleAddViewing = (e) => {
+    e.preventDefault();
+    if (!vDate || !vTitle) return;
+    const newViewing = { id: Date.now(), date: vDate, title: vTitle, company: vCompany, memo: vMemo };
+    setViewings([newViewing, ...viewings]);
+    setVDate(''); setVTitle(''); setVCompany(''); setVMemo('');
+  };
+
+  const handleDeleteLesson = (id) => {
+    if (confirm('このレッスン記録を削除しますか？')) {
+      setLessons(lessons.filter(l => l.id !== id));
+    }
+  };
+
+  const handleDeleteViewing = (id) => {
+    if (confirm('この観劇記録を削除しますか？')) {
+      setViewings(viewings.filter(v => v.id !== id));
+    }
+  };
+
+  const toggleTag = (tag) => {
+    if (selectedTags.includes(tag)) {
+      setSelectedTags(selectedTags.filter(t => t !== tag));
+    } else {
+      setSelectedTags([...selectedTags, tag]);
+    }
+  };
+
+  return (
+    <div className="min-h-screen pb-12" style={{ backgroundColor: '#FAF6F6', color: '#5A4A4A', fontFamily: 'sans-serif' }}>
+      <header className="bg-white border-b border-pink-100 py-6 text-center shadow-sm">
+        <h1 className="text-2xl font-light tracking-widest text-pink-400 flex justify-center items-center gap-2">
+          🩰 Ballet Note
+        </h1>
+        <p className="text-xs text-gray-400 mt-1">My Graceful Progress</p>
+      </header>
+
+      <div className="flex justify-center border-b border-pink-100 bg-white sticky top-0 z-10 shadow-sm">
+        <button 
+          onClick={() => setActiveTab('lessons')}
+          className={`flex-1 py-4 text-sm font-medium transition-all flex justify-center items-center gap-2 ${activeTab === 'lessons' ? 'text-pink-400 border-b-2 border-pink-300' : 'text-gray-400'}`}
+        >
+          <BookOpen size={16} /> レッスン記録
+        </button>
+        <button 
+          onClick={() => setActiveTab('viewings')}
+          className={`flex-1 py-4 text-sm font-medium transition-all flex justify-center items-center gap-2 ${activeTab === 'viewings' ? 'text-pink-400 border-b-2 border-pink-300' : 'text-gray-400'}`}
+        >
+          <Star size={16} /> 観劇の記録
+        </button>
+      </div>
+
+      <main className="max-w-md mx-auto p-4">
+        {activeTab === 'lessons' ? (
+          <div>
+            <form onSubmit={handleAddLesson} className="bg-white p-5 rounded-2xl shadow-sm border border-pink-50 mb-6">
+              <h3 className="text-sm font-medium text-pink-400 mb-4 flex items-center gap-2">✍️ 新しいレッスンを記録</h3>
+              <div className="space-y-4 text-sm">
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">日付</label>
+                  <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full p-2 border border-pink-100 rounded-lg" required />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">クラス種別</label>
+                  <select value={classType} onChange={(e) => setClassType(e.target.value)} className="w-full p-2 border border-pink-100 rounded-lg bg-white">
+                    <option>基礎クラス</option>
+                    <option>初級クラス</option>
+                    <option>ポワントクラス</option>
+                    <option>コンクールレッスン</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">レッスン内容</label>
+                  <textarea value={content} onChange={(e) => setContent(e.target.value)} placeholder="バー、センターの練習内容など" className="w-full p-2 border border-pink-100 rounded-lg h-20 resize-none" required />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">先生からのアドバイス</label>
+                  <textarea value={advice} onChange={(e) => setAdvice(e.target.value)} placeholder="注意されたこと、意識すること" className="w-full p-2 border border-pink-100 rounded-lg h-20 resize-none" />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-400 mb-2">意識した部位タグ</label>
+                  <div className="flex flex-wrap gap-2">
+                    {['引き上げ', 'アンディオール', 'つま先', '甲出し', '骨盤の向き'].map(tag => (
+                      <button type="button" key={tag} onClick={() => toggleTag(tag)} className={`px-2 py-1 text-xs rounded-full border ${selectedTags.includes(tag) ? 'bg-pink-100 border-pink-300 text-pink-500 font-medium' : 'bg-gray-50 border-gray-200 text-gray-400'}`}>
+                        #{tag}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <button type="submit" className="w-full py-3 bg-pink-300 text-white font-medium rounded-xl hover:bg-pink-400 transition-colors flex justify-center items-center gap-2">
+                  <Plus size={18} /> ノートに保存する
+                </button>
+              </div>
+            </form>
+
+            <div className="space-y-4">
+              <p className="text-xs text-gray-400 px-1">※ 記録を長押しすると削除できます</p>
+              {lessons.map(lesson => {
+                let timer;
+                const startPress = () => { timer = setTimeout(() => handleDeleteLesson(lesson.id), 800); };
+                const endPress = () => { clearTimeout(timer); };
+                return (
+                  <div 
+                    key={lesson.id} 
+                    onMouseDown={startPress} onMouseUp={endPress} onMouseLeave={endPress}
+                    onTouchStart={startPress} onTouchEnd={endPress}
+                    className="bg-white p-5 rounded-2xl shadow-sm border border-pink-50 select-none active:scale-[0.99] transition-transform cursor-pointer"
+                  >
+                    <div className="flex justify-between items-center mb-3">
+                      <span className="text-xs text-gray-400 flex items-center gap-1"><Calendar size={12}/>{lesson.date}</span>
+                      <span className="px-2 py-0.5 text-xs bg-pink-50 text-pink-400 rounded-full font-medium">{lesson.classType}</span>
+                    </div>
+                    <div className="mb-3">
+                      <h4 className="text-xs font-semibold text-gray-400 mb-1">レッスン内容</h4>
+                      <p className="text-sm whitespace-pre-wrap leading-relaxed">{lesson.content}</p>
+                    </div>
+                    {lesson.advice && (
+                      <div className="bg-pink-50/50 p-3 rounded-xl border border-pink-100/50">
+                        <h4 className="text-xs font-semibold text-pink-400 mb-1 flex items-center gap-1"><MessageSquare size={12}/>アドバイス</h4>
+                        <p className="text-sm whitespace-pre-wrap italic text-pink-700/80">「{lesson.advice}」</p>
+                      </div>
+                    )}
+                    {lesson.tags && lesson.tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-3">
+                        {lesson.tags.map(t => <span key={t} className="text-xs text-pink-400/70 bg-pink-50/30 px-2 py-0.5 rounded-md">#{t}</span>)}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          <div>
+            <form onSubmit={handleAddViewing} className="bg-white p-5 rounded-2xl shadow-sm border border-pink-50 mb-6">
+              <h3 className="text-sm font-medium text-pink-400 mb-4 flex items-center gap-2">🩰 観劇の記録をのこす</h3>
+              <div className="space-y-4 text-sm">
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">鑑賞日</label>
+                  <input type="date" value={vDate} onChange={(e) => setVDate(e.target.value)} className="w-full p-2 border border-pink-100 rounded-lg" required />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">演目名</label>
+                  <input type="text" value={vTitle} onChange={(e) => setVTitle(e.target.value)} placeholder="例：白鳥の湖、ドン・キホーテ" className="w-full p-2 border border-pink-100 rounded-lg" required />
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">バレエ団 / ダンサー</label>
+                  <input type="text" value={vCompany} onChange={(e) => setVCompany(e.target.value)} placeholder="例：〇〇バレエ団" className="w-full p-2 border border-pink-100 rounded-lg" />
+                </div>
+                <div>
